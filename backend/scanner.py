@@ -5,6 +5,13 @@ from strategies import run_all_strategies
 SYMBOLS = ["GC=F", "NQ=F", "EURUSD=X", "BTC-USD", "NVDA"]  # Gold futures, Nasdaq futures, FX, BTC, stock
 TIMEFRAMES = ["15m", "1h"]
 
+from datetime import datetime, timezone
+
+# Skip if the latest candle is older than 30 minutes (market closed / stale data)
+candle_age_minutes = (datetime.now(timezone.utc).timestamp() - signal.confirmed_ts) / 60
+if candle_age_minutes > 30:
+    continue
+
 def send_telegram(text: str) -> None:
     token = os.getenv("TELEGRAM_BOT_TOKEN")
     chat_id = os.getenv("TELEGRAM_CHAT_ID")
