@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>NY Breakout Portal</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0b0f17; color: #e5e7eb; margin: 0; padding: 16px; }
+    .grid { display: grid; grid-template-columns: 320px 1fr; gap: 16px; }
+    .card { background: #131a26; border: 1px solid #243044; border-radius: 10px; padding: 12px; margin-bottom: 10px; cursor: pointer; }
+    #chart { height: 520px; background: #131a26; border: 1px solid #243044; border-radius: 10px; }
+  </style>
+  <script src="https://unpkg.com/lightweight-charts/dist/lightweight-charts.standalone.production.js"></script>
+</head>
+<body>
+  <h2>NY Session Breakout Portal</h2>
+  <div class="grid">
+    <div id="signals"></div>
+    <div id="chart"></div>
+  </div>
+  <script>
+    const chart = LightweightCharts.createChart(document.getElementById("chart"), {
+      layout: { background: { color: "#131a26" }, textColor: "#cbd5e1" },
+      grid: { vertLines: { color: "#1e293b" }, horzLines: { color: "#1e293b" } },
+    });
+    const candles = chart.addSeries(LightweightCharts.CandlestickSeries);
+    const lines = [];
+
+    function renderSignal(sig) {
+      lines.forEach(l => candles.removePriceLine(l));
+      lines.length = 0;
+      const now = sig.confirmed_ts || Math.floor(Date.now() / 1000);
+      candles.setData([
+        { time: now - 7200, open: sig.entry * 0.996, high: sig.tp, low: sig.sl, close: sig.entry * 0.999 },
+        { time: now - 3600, open: sig.entry * 0.999, high: sig.entry * 1.003, low: sig.sl * 1.001, close: sig.entry * 1.001 },
+        { time: now, open: sig.entry * 1.001, high: Math.max(sig.entry, sig.tp * 0.99), low: sig.sl, close: sig.entry },
+      ]);
+      for (const d of (sig.drawings || [])) {
+        const price = d.price ?? d.high ?? d.low;
+        if (typeof price === "number") {
+          lines.push(candles.createPriceLine({ price, color: d.color || "#38bdf8", lineWidth: 2, title: d.label }));
+        }
+      }
+    }
+
+    async function load() {
+      let signals = [];
+      try { signals = await (await fetch("../backend/data/signals.json")).json(); } catch (_) {}
+      if (!signals.length) {
+        signals = [{ symbol: "GC=F", timeframe: "15m", strategy: "9 AM NY Sweep + Reclaim", direction: "BUY", entry: 2650, sl: 2638, tp: 2675, drawings: [{ label: "9 AM High", color: "#a78bfa", price: 2675 }] }];
+      }
+      const box = document.getElementById("signals");
+      box.innerHTML = "";
+      signals.forEach((s, i) => {
+        const el = document.createElement("div");
+        el.className = "card";
+        el.innerHTML = `<strong>${s.symbol}</strong> (${s.timeframe}) · ${s.direction}<br/><small>${s.strategy}</small>`;
+        el.onclick = () => renderSignal(s);
+        box.appendChild(el);
+        if (i === 0) renderSignal(s);
+      });
+    }
+    load();
+  </script>
+</body>
+</html>
