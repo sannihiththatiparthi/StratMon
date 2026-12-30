@@ -6,11 +6,10 @@ import urllib.request
 
 import yfinance as yf
 
-from schemas import Signal  # adjust if your import line differs
 from strategies import run_all_strategies
 
-SYMBOLS = ["GC=F", "NVDA"]  # keep your existing symbols list
-TIMEFRAMES = ["15m", "1h"]  #[cite: 5]
+SYMBOLS = ["GC=F", "NQ=F", "EURUSD=X", "BTC-USD", "NVDA"]
+TIMEFRAMES = ["15m", "1h"]
 
 
 def is_stale(confirmed_ts: float, max_age_minutes: int = 30) -> bool:
@@ -25,14 +24,14 @@ def send_telegram(text: str) -> None:
         return
     url = f"https://api.telegram.org/bot{token}/sendMessage"
     data = urllib.parse.urlencode({"chat_id": chat_id, "text": text}).encode()
-    urllib.request.urlopen(urllib.request.Request(url, data=data), timeout=10)  #[cite: 5]
+    urllib.request.urlopen(urllib.request.Request(url, data=data), timeout=10)
 
 
 def main() -> None:
     os.makedirs("data", exist_ok=True)
     seen_path = "data/seen_signals.json"
     seen = set(json.load(open(seen_path))) if os.path.exists(seen_path) else set()
-    feed = []  #[cite: 6]
+    feed = []
 
     for sym in SYMBOLS:
         for tf in TIMEFRAMES:
@@ -50,12 +49,12 @@ def main() -> None:
                     send_telegram(
                         f"[{sig.status}] {sig.symbol} {sig.timeframe} | {sig.strategy} | "
                         f"{sig.direction} @ {sig.entry:.2f} (SL {sig.sl:.2f}, TP {sig.tp:.2f})"
-                    )  #[cite: 6, 7]
+                    )
 
     with open("data/signals.json", "w") as f:
         json.dump(feed, f, indent=2)
     with open(seen_path, "w") as f:
-        json.dump(sorted(seen), f)  #[cite: 6]
+        json.dump(sorted(seen), f)
 
 
 if __name__ == "__main__":
