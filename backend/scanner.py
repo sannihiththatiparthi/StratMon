@@ -40,8 +40,10 @@ def main() -> None:
     seen = set(json.load(open(seen_path))) if os.path.exists(seen_path) else set()
     feed = []
 
-    for sym in SYMBOLS:
-        for tf in TIMEFRAMES:
+    for asset_class, syms in MARKET_SYMBOLS.items():
+        for sym in syms:
+            for tf in TIMEFRAMES:
+
             df = yf.download(sym, period="10d", interval=tf, auto_adjust=True, progress=False)
             if df is None or df.empty:
                 continue
