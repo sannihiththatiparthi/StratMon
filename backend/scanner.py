@@ -34,13 +34,13 @@ def main() -> None:
                 continue
             if hasattr(df.columns, "nlevels") and df.columns.nlevels > 1:
                 df.columns = df.columns.get_level_values(0)
-            for sig in run_all_strategies(df, sym, tf):
-                feed.append(sig.to_dict())
-                            if sig.id not in seen:
-                if is_stale(sig.confirmed_ts):
-                    continue
-                seen.add(sig.id)
-                send_telegram(f"[{sig.status}] {sig.symbol} {sig.timeframe} | {sig.strategy} | {sig.direction} @ {sig.entry:.2f} (SL {sig.sl:.2f}, TP {sig.tp:.2f})")
+         for sig in run_all_strategies(df, sym, tf):
+    feed.append(sig.to_dict())
+    if sig.id not in seen:
+        if is_stale(sig.confirmed_ts):
+            continue
+        seen.add(sig.id)
+        send_telegram(f"[{sig.status}] {sig.symbol} {sig.timeframe} | {sig.strategy} | {sig.direction} @ {sig.entry:.2f} (SL {sig.sl:.2f}, TP {sig.tp:.2f})")
 
 
     with open("data/signals.json", "w") as f:
