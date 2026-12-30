@@ -47,7 +47,7 @@ def main() -> None:
                     continue
                 if hasattr(df.columns, "nlevels") and df.columns.nlevels > 1:
                     df.columns = df.columns.get_level_values(0)
-                for sig in run_all_strategies(df, sym, tf, asset_class):
+                for sig in run_all_strategies(df, sym, tf):
                     feed.append(sig.to_dict())
                     if sig.id not in seen:
                         if is_stale(sig.confirmed_ts):
