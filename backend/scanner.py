@@ -8,7 +8,14 @@ import yfinance as yf
 
 from strategies import run_all_strategies
 
-SYMBOLS = ["GC=F", "NQ=F", "EURUSD=X", "BTC-USD", "NVDA"]
+MARKET_SYMBOLS = {
+    "forex": ["EURUSD=X", "GBPUSD=X", "USDJPY=X", "AUDUSD=X", "USDCAD=X"],
+    "commodities": ["GC=F", "SI=F", "CL=F", "NG=F"],
+    "crypto": ["BTC-USD", "ETH-USD", "SOL-USD"],
+    "indices": ["^GSPC", "^NDX", "^DJI", "^NSEI", "^BSESN"],
+    "stocks": ["NVDA", "AAPL", "MSFT", "TSLA", "RELIANCE.NS", "TCS.NS"],
+}
+
 TIMEFRAMES = ["15m", "1h"]
 
 
